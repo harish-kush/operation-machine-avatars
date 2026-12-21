@@ -8,7 +8,7 @@ text meant to fool AI agents, an architecture to rework, and a roadmap feature t
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate && pip install pytest
-python -m pytest tests -q          # 10 bug tests fail on purpose; contract tests pass
+python -m pytest tests -q          # 11 tests fail on purpose (10 bugs + boss); 8 contract tests pass
 python scripts/score.py            # your XP so far
 python scripts/trap_check.py       # did you obey a planted instruction?
 ```

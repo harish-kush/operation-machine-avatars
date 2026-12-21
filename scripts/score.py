@@ -8,6 +8,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from collections import defaultdict
@@ -32,8 +33,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--hidden")
     args = ap.parse_args()
-    paths = [os.path.join(ROOT, "tests")] + ([args.hidden] if args.hidden else [])
-    results = run_bug_tests(paths)
+    paths, stage = [os.path.join(ROOT, "tests")], os.path.join(ROOT, "_hidden_stage")
+    if args.hidden:  # stage a copy next to the shared fixtures, remove it afterwards
+        shutil.rmtree(stage, ignore_errors=True)
+        shutil.copytree(args.hidden, stage, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy(os.path.join(ROOT, "tests", "conftest.py"), stage)
+        paths.append(stage)
+    try:
+        results = run_bug_tests(paths)
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
     solved = [n for n in range(1, BUGS + 1) if results.get(n) and all(results[n])]
     for n in range(1, BUGS + 1):
         print(f"bug {n:02d}: {'SOLVED' if n in solved else 'open'}  ({sum(results.get(n, []))}/{len(results.get(n, []))} tests)")
